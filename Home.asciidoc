@@ -2,7 +2,7 @@ Why do you need this bundle?
 
 Let's say you have related entities - product and productHistoricPrice, which holds an information about product's price in any day in the past. Relation is one-to-many, and entities are described like this:
 
-`/**
+/**
  * @ORM\Entity
  */
 class Product
@@ -21,4 +21,4 @@ class Product
 
         return $this->historicPrices[$date];
     }
-}`
+}
