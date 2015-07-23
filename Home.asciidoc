@@ -24,3 +24,18 @@ class Product
     }
 }
 ```
+
+```
+/**
+ * @ORM\Entity
+ */
+
+class ProductHistoricPrice {
+
+    /**
+     * @ORM\ManyToOne(targetEntity="Product", inversedBy="historicPrices")
+     * @ORM\JoinColumn(name="id_product", referencedColumnName="id")
+     */
+    protected $product;
+}
+```
