@@ -1,4 +1,5 @@
 Why do you need this bundle?
+============================
 
 Let's say you have related entities - product and productHistoricPrice, which holds an information about product's price in any day in the past. Relation is one-to-many, and entities are described like this:
 
@@ -39,3 +40,38 @@ class ProductHistoricPrice {
     protected $product;
 }
 ```
+
+Now if you would make a call somewhere in your application `$someProduct->getPriceByDate($someDate);` Doctrine will extract from database <b>all</b> prices 
+for the product, unless the price was extracted in advance. Which is OK, it's supposed to work like this, it's lazy load. But it's not what you need in this 
+case, you needed only 1 price. And in this case you'll face overuse of resources. And what is even worse - it's very hard to see it via Symfony WebProfiler.
+
+So an example from real life.
+
+I was making a REST API and for not very difficult request I've noticed the response is very slow - 7.2 sec.
+
+![screenshot](https://habrastorage.org/files/5bf/1d7/77c/5bf1d777c62c46b2abec63c2fcab7ca2.png)
+
+Often SQL requests are what slow down an application, but not in this case - 223ms for all requests.
+![screenshot](https://habrastorage.org/files/283/705/ec5/283705ec558440e19e4b9cee2e495e68.png)
+
+When you look at timeline, you see that problems aries somewhere in controller, but it's absolutelly not clear where precisily.
+
+![screenshot](https://habrastorage.org/files/e6d/4c1/e23/e6d4c1e23ee0402581176634a7196dae.png)
+
+Like you have already probably guessed, the problem was in overuse of resources while unused objects were hydraded from DB.
+But you can't say by profiler.
+
+Unless you have DoctrineProfileExtraBundle.
+
+It tracks information how much time and how many entities were hydrated by Doctrine ORM.
+
+And with the information described problem with performance become very easy to spot - 
+
+
+![screenshot](https://habrastorage.org/files/4ea/602/538/4ea6025384414b4ab51aee8a817f85c7.png)
+
+For the same call now I see that 5.4 sec was spent on hydeation of objects, and there are hundreds of them (and majority stay unused).
+
+After very little tweaks in code it became way more faster:
+
+![screenshot](https://habrastorage.org/files/e61/aea/f46/e61aeaf46baa48b2a3a7efb84bcc5724.png)
